@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTuber 音楽ライセンス ツールキット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf8;
+  --bg2: #f2f1ee;
+  --bg3: #e9e8e4;
+  --text: #1a1a18;
+  --text2: #5a5a56;
+  --text3: #9a9a94;
+  --border: rgba(0,0,0,0.1);
+  --border2: rgba(0,0,0,0.18);
+  --blue-bg: #E6F1FB; --blue-mid: #378ADD; --blue-text: #185FA5; --blue-dark: #0C447C;
+  --green-bg: #E1F5EE; --green-mid: #1D9E75; --green-text: #0F6E56; --green-dark: #085041;
+  --amber-bg: #FAEEDA; --amber-mid: #EF9F27; --amber-text: #854F0B; --amber-dark: #633806;
+  --purple-bg: #EEEDFE; --purple-mid: #7F77DD; --purple-text: #534AB7; --purple-dark: #3C3489;
+  --coral-bg: #FAECE7; --coral-mid: #D85A30; --coral-text: #993C1D; --coral-dark: #712B13;
+  --pink-bg: #FBEAF0; --pink-mid: #ED93B1; --pink-text: #72243E; --pink-dark: #4B1528;
+  --red-bg: #FCEBEB; --red-text: #A32D2D;
+  --radius: 10px;
+  --radius-lg: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  min-height: 100vh;
+}
+/* HEADER */
+.site-header {
+  background: var(--text);
+  color: #fff;
+  padding: 28px 32px 24px;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 16px;
+}
+.site-header h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.site-header p { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+.header-badge {
+  margin-left: auto;
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.8);
+  font-size: 11px; font-weight: 500;
+  padding: 4px 10px; border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* MAIN LAYOUT */
+.container { max-width: 780px; margin: 0 auto; padding: 32px 20px 80px; }
+
+/* TABS */
+.tab-bar { display: flex; gap: 6px; margin-bottom: 28px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 8px 18px; font-size: 13px; font-weight: 500;
+  background: var(--bg2); border: 0.5px solid var(--border);
+  border-radius: 99px; cursor: pointer; color: var(--text2);
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+}
+.tab-btn:hover { background: var(--bg3); }
+.tab-btn.active { background: var(--text); color: #fff; border-color: transparent; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* STEPS */
+.step { display: flex; gap: 14px; }
+.step-left { display: flex; flex-direction: column; align-items: center; width: 32px; flex-shrink: 0; }
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0; transition: all 0.2s;
+}
+.sn-0{background:var(--blue-bg);color:var(--blue-text);border:0.5px solid #B5D4F4}
+.sn-1{background:var(--green-bg);color:var(--green-text);border:0.5px solid #9FE1CB}
+.sn-2{background:var(--amber-bg);color:var(--amber-text);border:0.5px solid #FAC775}
+.sn-3{background:var(--purple-bg);color:var(--purple-text);border:0.5px solid #CECBF6}
+.sn-4{background:var(--coral-bg);color:var(--coral-text);border:0.5px solid #F5C4B3}
+.sn-5{background:#EAF3DE;color:#3B6D11;border:0.5px solid #C0DD97}
+.sn-6{background:var(--pink-bg);color:var(--pink-text);border:0.5px solid #F4C0D1}
+.sn-7{background:#F1EFE8;color:#444441;border:0.5px solid #D3D1C7}
+.sn-0.open{background:var(--blue-text);color:#fff;border-color:transparent}
+.sn-1.open{background:var(--green-text);color:#fff;border-color:transparent}
+.sn-2.open{background:var(--amber-text);color:#fff;border-color:transparent}
+.sn-3.open{background:var(--purple-text);color:#fff;border-color:transparent}
+.sn-4.open{background:var(--coral-text);color:#fff;border-color:transparent}
+.sn-5.open{background:#3B6D11;color:#fff;border-color:transparent}
+.sn-6.open{background:var(--pink-text);color:#fff;border-color:transparent}
+.sn-7.open{background:#444441;color:#fff;border-color:transparent}
+
+.step-connector { width: 0.5px; flex: 1; background: var(--border); min-height: 12px; }
+.step-body { flex: 1; padding-bottom: 18px; }
+.step-trigger {
+  display: flex; align-items: flex-start; gap: 8px;
+  cursor: pointer; padding: 4px 0; user-select: none;
+}
+.step-trigger:hover .step-title { opacity: 0.75; }
+.step-title { font-size: 15px; font-weight: 700; line-height: 1.3; transition: opacity 0.15s; }
+.step-title-0{color:var(--blue-text)}.step-title-1{color:var(--green-text)}.step-title-2{color:var(--amber-text)}.step-title-3{color:var(--purple-text)}.step-title-4{color:var(--coral-text)}.step-title-5{color:#3B6D11}.step-title-6{color:var(--pink-text)}.step-title-7{color:#444441}
+.step-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.step-caret { margin-left: auto; font-size: 10px; color: var(--text3); transition: transform 0.2s; padding-top: 6px; flex-shrink: 0; }
+.step-caret.open { transform: rotate(180deg); }
+.step-detail {
+  margin-top: 10px; padding: 16px; border-radius: var(--radius);
+  font-size: 13px; line-height: 1.7; display: none; border-left: 2px solid;
+}
+.step-detail.open { display: block; }
+.sd-0{background:#EAF2FC;border-color:var(--blue-mid)}
+.sd-1{background:#E4F6EF;border-color:var(--green-mid)}
+.sd-2{background:#FDF3E4;border-color:var(--amber-mid)}
+.sd-3{background:#F0EFFD;border-color:var(--purple-mid)}
+.sd-4{background:#FCF0EB;border-color:var(--coral-mid)}
+.sd-5{background:#EEF7E2;border-color:#639922}
+.sd-6{background:#FBEAF0;border-color:var(--pink-mid)}
+.sd-7{background:#F1EFE8;border-color:#B4B2A9}
+
+.detail-label {
+  font-size: 11px; font-weight: 700; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.07em; margin: 14px 0 6px;
+}
+.detail-label:first-child { margin-top: 0; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; padding: 3px 10px; border-radius: 99px; font-weight: 500; }
+.tag-blue{background:var(--blue-bg);color:var(--blue-text)}
+.tag-green{background:var(--green-bg);color:var(--green-text)}
+.tag-amber{background:var(--amber-bg);color:var(--amber-text)}
+.tag-red{background:var(--red-bg);color:var(--red-text)}
+.tag-gray{background:var(--bg2);color:var(--text2);border:0.5px solid var(--border)}
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+@media(max-width:500px){ .info-grid { grid-template-columns: 1fr; } }
+.info-card { padding: 10px 12px; border-radius: var(--radius); font-size: 12px; line-height: 1.6; }
+.ic-blue{background:#EAF2FC;border:0.5px solid #B5D4F4}
+.ic-green{background:#E4F6EF;border:0.5px solid #9FE1CB}
+.ic-amber{background:#FDF3E4;border:0.5px solid #FAC775}
+.ic-red{background:#FCF0EB;border:0.5px solid #F5C4B3}
+.ic-purple{background:#F0EFFD;border:0.5px solid #CECBF6}
+.ic-title { font-weight: 700; margin-bottom: 4px; font-size: 12px; }
+.ic-blue .ic-title{color:var(--blue-text)}.ic-green .ic-title{color:var(--green-text)}.ic-amber .ic-title{color:var(--amber-text)}.ic-red .ic-title{color:var(--coral-text)}.ic-purple .ic-title{color:var(--purple-text)}
+.ic-body { color: var(--text2); }
+
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+.data-table th { text-align: left; padding: 5px 8px; font-size: 11px; font-weight: 700; color: var(--text2); border-bottom: 0.5px solid var(--border); }
+.data-table td { padding: 7px 8px; border-bottom: 0.5px solid var(--border); vertical-align: top; }
+.data-table tr:last-child td { border-bottom: none; }
+.ok{color:var(--green-text);font-weight:700} .ng{color:var(--red-text)} .nd{color:var(--text3)}
+
+.timeline { margin: 4px 0; }
+.tl-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--border); font-size: 12px; }
+.tl-row:last-child { border-bottom: none; }
+.tl-label { width: 160px; flex-shrink: 0; color: var(--text2); }
+.tl-bar-wrap { flex: 1; background: var(--bg3); border-radius: 3px; height: 9px; overflow: hidden; }
+.tl-bar { height: 100%; border-radius: 3px; }
+.tl-note { width: 90px; text-align: right; color: var(--text3); flex-shrink: 0; }
+
+.fee-box { background: var(--blue-bg); border: 0.5px solid #B5D4F4; border-radius: var(--radius); padding: 10px 12px; font-size: 12px; color: var(--blue-dark); margin-top: 8px; line-height: 1.6; }
+.fee-box strong { color: var(--blue-text); }
+.warn-box { background: var(--amber-bg); border: 0.5px solid #FAC775; border-radius: var(--radius); padding: 10px 12px; font-size: 12px; color: var(--amber-dark); margin-top: 8px; line-height: 1.6; }
+.warn-box strong { color: var(--amber-text); }
+
+.case-item { display: flex; gap: 10px; padding: 6px 0; border-bottom: 0.5px solid var(--border); align-items: flex-start; font-size: 13px; }
+.case-item:last-child { border-bottom: none; }
+.case-lbl { color: var(--text2); flex: 1; }
+.case-act { font-weight: 500; flex: 1; color: var(--blue-text); }
+.tip-list { list-style: none; }
+.tip-list li { padding: 3px 0 3px 14px; position: relative; font-size: 12px; color: var(--text2); }
+.tip-list li::before { content: '·'; position: absolute; left: 4px; }
+.ck-list { list-style: none; }
+.ck-list li { padding: 5px 0 5px 22px; position: relative; font-size: 13px; border-bottom: 0.5px solid var(--border); }
+.ck-list li:last-child { border-bottom: none; }
+.ck-list li::before { content: '□'; position: absolute; left: 0; color: #3B6D11; font-weight: 700; }
+.detail-link { font-size: 13px; color: var(--blue-text); display: block; margin-bottom: 4px; text-decoration: none; }
+.detail-link:hover { text-decoration: underline; }
+
+/* CHECKER */
+.checker-layout { display: flex; gap: 20px; align-items: flex-start; }
+.checker-main { flex: 1; min-width: 0; }
+.answer-trail { width: 150px; flex-shrink: 0; }
+@media(max-width:520px){ .checker-layout { flex-direction: column; } .answer-trail { width: 100%; display: flex; gap: 6px; flex-wrap: wrap; } .answer-trail .trail-title { width: 100%; } }
+.trail-title { font-size: 11px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+.trail-item { padding: 8px 10px; border-radius: var(--radius); margin-bottom: 6px; border: 0.5px solid; font-size: 12px; line-height: 1.4; }
+.trail-item.done { background: var(--purple-bg); border-color: #AFA9EC; }
+.trail-item.current { background: var(--purple-text); border-color: transparent; }
+.trail-item.pending { background: var(--bg2); border-color: var(--border); }
+.trail-q { font-size: 10px; margin-bottom: 2px; }
+.trail-item.done .trail-q { color: var(--purple-mid); }
+.trail-item.current .trail-q { color: rgba(255,255,255,0.65); }
+.trail-item.pending .trail-q { color: var(--text3); }
+.trail-a { font-weight: 700; }
+.trail-item.done .trail-a { color: var(--purple-dark); }
+.trail-item.current .trail-a { color: #fff; }
+.trail-item.pending .trail-a { color: var(--text3); }
+
+.progress { display: flex; gap: 5px; margin-bottom: 22px; }
+.prog { height: 4px; flex: 1; background: var(--bg3); border-radius: 2px; transition: background 0.3s; }
+.prog.done { background: var(--purple-text); }
+.q-label { font-size: 12px; color: var(--purple-text); font-weight: 700; margin-bottom: 4px; }
+.q-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; line-height: 1.4; }
+.opts { display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
+.opt {
+  padding: 12px 14px; text-align: left;
+  background: #fff; border: 0.5px solid var(--border);
+  border-radius: var(--radius); cursor: pointer;
+  font-size: 13px; font-family: 'Noto Sans JP', sans-serif;
+  color: var(--text); transition: all 0.15s; display: block; width: 100%;
+}
+.opt:hover { border-color: #AFA9EC; background: #F4F3FE; }
+.opt.sel { border-color: var(--purple-text); background: var(--purple-bg); }
+.opt-note { font-size: 11px; color: var(--text2); display: block; margin-top: 2px; font-weight: 400; }
+.btn-row { display: flex; gap: 8px; }
+.btn {
+  padding: 9px 18px; border-radius: var(--radius);
+  border: 0.5px solid var(--border2);
+  background: none; cursor: pointer; font-size: 14px;
+  font-family: 'Noto Sans JP', sans-serif; color: var(--text);
+  transition: background 0.15s;
+}
+.btn:hover:not(:disabled) { background: var(--bg2); }
+.btn.pri { background: var(--purple-text); color: #fff; border-color: transparent; }
+.btn.pri:hover { background: var(--purple-dark); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.r-header { padding: 16px 18px; border-radius: var(--radius-lg); margin-bottom: 16px; }
+.ok-header { background: var(--green-bg); border: 0.5px solid #9FE1CB; }
+.warn-header { background: var(--amber-bg); border: 0.5px solid #FAC775; }
+.r-title { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+.r-sub { font-size: 13px; color: var(--text2); }
+.ans-summary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ans-chip { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 12px; background: var(--purple-bg); border: 0.5px solid #AFA9EC; }
+.ans-chip-q { color: var(--purple-mid); font-size: 10px; }
+.ans-chip-a { color: var(--purple-dark); font-weight: 700; }
+.r-block { border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; border: 0.5px solid; }
+.r-block-hdr { padding: 7px 14px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.rb-req{border-color:#B5D4F4}.rb-req .r-block-hdr{background:var(--blue-bg);color:var(--blue-text)}
+.rb-warn{border-color:#FAC775}.rb-warn .r-block-hdr{background:var(--amber-bg);color:var(--amber-text)}
+.rb-ok{border-color:#9FE1CB}.rb-ok .r-block-hdr{background:var(--green-bg);color:var(--green-text)}
+.r-item { display: flex; gap: 10px; padding: 9px 14px; border-bottom: 0.5px solid var(--border); font-size: 13px; line-height: 1.5; align-items: flex-start; background: #fff; }
+.r-item:last-child { border-bottom: none; }
+.r-icon { width: 16px; flex-shrink: 0; font-size: 12px; padding-top: 2px; }
+.r-note { margin-top: 8px; padding: 12px 14px; background: var(--bg2); border-radius: var(--radius); font-size: 12px; color: var(--text2); line-height: 1.6; border-left: 2px solid var(--border2); }
+
+/* FOOTER */
+.site-footer { text-align: center; padding: 32px 20px; font-size: 12px; color: var(--text3); border-top: 0.5px solid var(--border); margin-top: 40px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div>
+    <h1>VTuber 音楽ライセンス ツールキット</h1>
+    <p>著作権申請フロー・CDリリース手続き・ライセンス診断</p>
+  </div>
+  <span class="header-badge">参考情報 / 2025年版</span>
+</header>
+
+<div class="container">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('flow')">📋 カバー曲申請フロー</button>
+    <button class="tab-btn" onclick="switchTab('cd')">💿 CDリリースフロー</button>
+    <button class="tab-btn" onclick="switchTab('check')">🔍 ライセンス診断ツール</button>
+  </div>
+  <div id="flow-tab" class="tab-content active"><div id="flow-steps"></div></div>
+  <div id="cd-tab" class="tab-content"><div id="cd-steps"></div></div>
+  <div id="check-tab" class="tab-content"><div id="checker"></div></div>
+</div>
+
+<footer class="site-footer">
+  ※ このツールは参考情報です。最新の公式情報は JASRAC・NexTone・各プラットフォームのサイトでご確認ください。
+</footer>
+
+<script>
+function switchTab(t) {
+  const tabs = ['flow','cd','check']
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',tabs[i]===t))
+  tabs.forEach(id=>document.getElementById(id+'-tab').classList.toggle('active',id===t))
+}
+
+const STEPS=[
+  {num:'01',title:'楽曲の選定・基本情報の確認',sub:'作詞・作曲者、発売元レーベルを調べる',body:'歌いたい楽曲の正式タイトル・作詞者・作曲者・編曲者・発売元レーベルを確認します。Apple MusicやSpotifyの楽曲ページ、CDのライナーノーツに記載されています。',tips:['作詞・作曲・編曲それぞれ管理団体が異なることがある','タイアップ曲は権利関係が複雑なことがある'],links:[{label:'JASRAC J-WID 楽曲検索',url:'https://www2.jasrac.or.jp/eJwid/'},{label:'NexTone 楽曲検索',url:'https://search.nex-tone.co.jp/'}]},
+  {num:'02',title:'著作権管理団体の確認',sub:'JASRAC「J-WID」またはNexTone検索で管理状況を調べる',body:'日本の主な音楽著作権管理団体はJASRACとNexToneの2つです。どちらにも登録されていない楽曲は「管理なし」として、権利者への直接交渉が必要です。',tags:[{l:'JASRAC管理',c:'blue'},{l:'NexTone管理',c:'blue'},{l:'管理なし → 権利者へ直接交渉',c:'amber'}],tips:['1曲の中で管理団体が異なるケースあり','J-WIDで「全信託」か「一部信託」かも確認する'],links:[{label:'JASRAC J-WID',url:'https://www2.jasrac.or.jp/eJwid/'},{label:'NexTone楽曲検索',url:'https://search.nex-tone.co.jp/'}]},
+  {num:'03',title:'原盤権（著作隣接権）の確認',sub:'レーベル・アーティストの独自ガイドラインを確認する',body:'自分で歌唱・演奏・録音する場合、元音源を使わないため原盤権は発生しません。ただし独自ガイドラインを設けるレーベルもあります。',tags:[{l:'新録音・新演奏なら原盤権は不要',c:'green'},{l:'元音源をそのまま使用するのはNG',c:'red'},{l:'独自規約を設けるレーベルあり',c:'amber'}],tips:['旧ジャニーズ系は現在も多くが非許諾','東方Projectには独自の二次創作ガイドラインあり']},
+  {num:'04',title:'プラットフォームの包括契約確認',sub:'YouTube・ニコニコ等の包括契約で個別申請が不要かを確認',body:'主要プラットフォームはJASRAC・NexToneと包括契約を締結しており、多くの場合は個別申請なしに利用できます。',platforms:[{name:'YouTube',j:true,n:true,note:'Content ID設定の確認推奨'},{name:'ニコニコ動画',j:true,n:true,note:'概要欄クレジット推奨'},{name:'Twitch',j:true,n:null,note:'最新の包括契約状況を確認'},{name:'TikTok',j:true,n:true,note:'楽曲ライブラリ使用が安全'}],tips:['包括契約があってもContent IDが設定されている場合あり','音楽ポリシーは随時更新されるため最新版を確認']},
+  {num:'05',title:'申請・手続き（必要な場合）',sub:'フィジカルリリースや特殊なケースは個別申請が必要',body:'動画配信・生配信のほとんどは包括契約でカバーされますが、以下のケースでは別途手続きが必要です。',cases:[{l:'CDやデジタル音源として販売',a:'JASRACへの複製使用料申請'},{l:'映像との同期使用（映画・CM等）',a:'同期使用ライセンスの取得'},{l:'商業CM・業務用BGMへの使用',a:'個別ライセンス交渉が必要'},{l:'管理なし楽曲の使用',a:'権利者への直接交渉'}],tips:['デジタル配信代理店（TuneCore等）が申請を代行する場合あり']},
+  {num:'06',title:'投稿・公開',sub:'概要欄にクレジットを記載し投稿する',body:'適切な手続きを経たら、概要欄に楽曲情報をしっかり記載して投稿します。Content IDが設定されている楽曲は収益の一部が権利者に流れる場合があります。',checklist:['概要欄に楽曲名・作詞者・作曲者・原曲アーティストを記載','Content ID申立て発生時の対応手順を事前に確認','レーベルや権利者のガイドラインに沿った対応を徹底'],tips:['クレジット記載はVTuber文化では強く推奨','YouTubeのContent IDは申立て後に異議申し立てができる']}
+]
+
+const CD_STEPS=[
+  {num:'01',title:'楽曲・収録内容の確定',sub:'収録曲リスト・クレジット情報を整理する',body:'収録する楽曲をすべてリストアップし、各曲の作詞者・作曲者・編曲者・原盤権者（レーベル）を確定させます。この情報が以降のすべての申請書類のベースになるため、ここの精度が最重要です。',grid:[{cls:'ic-blue',title:'確認すべき情報',body:'楽曲名（正式表記）、作詞者名、作曲者名、編曲者名、発売元レーベル名、原盤権者、ISRCコード（あれば）'},{cls:'ic-amber',title:'よくある落とし穴',body:'カバー曲と自作曲が混在する場合、曲ごとに権利関係が異なる。リストを1曲1行で管理すること'}],tips:['ISRCコードは原盤の識別番号。既存音源を使う場合は必ず確認','クレジット表記ミスは後から修正できないため、この段階で複数名がチェックする']},
+  {num:'02',title:'著作権管理団体への確認・申請',sub:'JASRAC/NexToneへの複製使用料を申請する（最重要ステップ）',body:'収録する他者楽曲について、著作権管理団体（JASRACまたはNexTone）へ複製使用料を申請します。これはCDプレスの前に完了させなければならない必須手続きです。',grid:[{cls:'ic-blue',title:'JASRAC管理楽曲の場合',body:'JASRACのオンライン申請システム「J-RAPP」または窓口にて複製許諾申請。曲数・プレス枚数・販売価格をもとに使用料が計算される'},{cls:'ic-green',title:'NexTone管理楽曲の場合',body:'NexToneの「NexTone ONLINE」にて申請。申請フォームと必要書類（楽曲リスト）を準備する'},{cls:'ic-purple',title:'両方に分かれる場合',body:'1枚のCDに両団体管理の楽曲が混在する場合は、それぞれに個別申請が必要'},{cls:'ic-red',title:'管理なし楽曲の場合',body:'権利者（作曲者・音楽出版社）に直接許諾を取る。必ず書面（メール可）で許諾内容・条件を確認すること'}],fee:'複製使用料の計算例（JASRAC・概算）：楽曲1曲あたり「販売価格 × 6% ÷ 収録曲数」が目安。プレス枚数 × 単価で計算される。',tips:['申請はCDプレス発注前に完了させること（事後申請は原則不可）','プレス枚数・販売価格が確定してからでないと正確な申請ができない','自作曲（自分が著作権者）はこの申請不要'],links:[{label:'JASRAC J-RAPP（オンライン申請）',url:'https://www.jasrac.or.jp/info/create/recording.html'},{label:'NexTone 利用申請',url:'https://nex-tone.co.jp/use/'}]},
+  {num:'03',title:'原盤権者（レーベル）への許諾交渉',sub:'カバー曲収録の場合、元音源の原盤権者に許可を取る',body:'自分で新録音・新演奏するカバー曲の場合、原盤権は発生しません。ただしCDという商業媒体でのリリースになるため、レーベルや権利者によっては別途許諾が必要なケースがあります。',grid:[{cls:'ic-green',title:'原盤権申請が不要なケース',body:'完全新録音・新演奏のカバー曲。元音源（原盤）を一切使用しない場合は原盤権許諾不要'},{cls:'ic-red',title:'原盤権申請が必要なケース',body:'元の音源をそのまま使用する「サンプリング」「マッシュアップ」の場合。また一部のレーベルはカバーCDについても個別許諾を求める'}],warn:'一部の大手レーベル（例：ソニー・ユニバーサル系）は、CDとしての商業リリースに際してカバー曲であっても個別許諾を求める場合があります。',tips:['許諾の可否・条件はレーベルごとに異なり、公開されていないことが多い','拒否された場合は収録を取りやめるか、別の楽曲に変更する','許諾取得には数週間〜数ヶ月かかることがある']},
+  {num:'04',title:'音楽出版社・作家への確認',sub:'音楽出版社が権利を持つ場合は別途確認が必要',body:'作曲者がレコード会社や音楽出版社に「出版権」を委託している場合、著作権管理団体への申請とは別に、出版社への確認・連絡が必要になることがあります。特にタイアップ曲やアニメ主題歌に多いパターンです。',grid:[{cls:'ic-blue',title:'音楽出版社とは',body:'作曲者の楽曲を管理・プロモートする会社。著作権（JASRAC/NexTone）とは別に「出版権」を持つことがある'},{cls:'ic-amber',title:'確認が必要なケース',body:'アニメ・ゲームのタイアップ曲、大手アーティストの楽曲、海外楽曲の日本語カバー（サブパブリッシャーが存在）'}],tips:['J-WIDの検索結果に「出版者」として音楽出版社名が表示される場合がある','海外楽曲の場合、日本の「サブパブリッシャー」経由で確認が必要なことが多い']},
+  {num:'05',title:'CDプレス・製造',sub:'申請完了後にプレス会社へ発注する',body:'著作権申請・許諾がすべて完了してからCDプレスを発注します。ジャケットデザイン・歌詞カードのクレジット表記も、この段階で最終確認します。',checklist:['著作権申請・許諾がすべて書面で確認できている','クレジット表記（作詞・作曲・編曲・演奏・歌唱等）を全曲分確認','「℗」（原盤権）と「©」（著作権）の表記年・権利者名が正確か確認','JANコード（バーコード）の取得（流通に乗せる場合）','ISRC（国際標準レコーディングコード）の取得・記載'],tips:['プレス枚数は申請した枚数を超えて製造・販売してはいけない','歌詞カードへの歌詞掲載も著作権の範囲内なので申請に含まれているか確認']},
+  {num:'06',title:'流通・販売・届出',sub:'販売後の使用料納付と在庫管理',body:'CDを販売開始した後も管理業務は続きます。JASRACへの使用料の納付、販売枚数の報告など、リリース後の手続きをしっかり管理します。',cases:[{l:'同人・直販のみ（コミケ・BOOTH等）',a:'申請時に枚数・価格を申告し使用料を事前納付'},{l:'音楽配信サービスでも同時リリース',a:'TuneCore等の代理店を通じて別途ストリーミング申請'},{l:'CDショップ・Amazon等での流通',a:'流通代理店との契約・JANコード必須'}],checklist:['販売開始後に追加プレスする場合は都度追加申請が必要','売上枚数・在庫数の記録を保管しておく','デジタル配信と物理CDは別々に申請・管理する'],tips:['同人CDの場合、コミケ等のイベント頒布のみでも申請は必要']},
+  {num:'07',title:'スケジュール管理',sub:'各申請の所要期間を逆算してリリース日を設定する',body:'CDリリースで最も陥りがちな失敗が「申請が間に合わなかった」です。各ステップに必要な期間を逆算し、リリース日から逆スケジュールを組むことが実務の肝です。',timeline:[{label:'リリース日決定',pct:100,color:'#534AB7',note:'基点'},{label:'CDプレス（製造）',pct:82,color:'#185FA5',note:'〜3週間前'},{label:'著作権申請完了',pct:62,color:'#0F6E56',note:'〜6週間前'},{label:'原盤権・出版社確認',pct:40,color:'#854F0B',note:'〜2〜3ヶ月前'},{label:'楽曲・クレジット確定',pct:18,color:'#993C1D',note:'〜3〜4ヶ月前'}],tips:['大手レーベルへの原盤許諾交渉は回答まで1〜3ヶ月かかることがある','JASRACへの申請自体は比較的早く処理されるが、書類不備があると差し戻しになる','余裕を持って+1〜2週間のバッファを必ず設ける']}
+]
+
+function renderSteps(steps, containerId, prefix) {
+  document.getElementById(containerId).innerHTML = steps.map((s,i)=>{
+    let d=`<p style="margin-bottom:10px">${s.body}</p>`
+    if(s.grid) d+=`<div class="info-grid">${s.grid.map(g=>`<div class="info-card ${g.cls}"><div class="ic-title">${g.title}</div><div class="ic-body">${g.body}</div></div>`).join('')}</div>`
+    if(s.fee) d+=`<div class="fee-box"><strong>使用料の目安：</strong>${s.fee}</div>`
+    if(s.warn) d+=`<div class="warn-box"><strong>注意：</strong>${s.warn}</div>`
+    if(s.tags) d+=`<div class="detail-label">ケース別</div><div class="tags">${s.tags.map(t=>`<span class="tag tag-${t.c}">${t.l}</span>`).join('')}</div>`
+    if(s.platforms) d+=`<div class="detail-label">包括契約状況</div><table class="data-table"><tr><th>プラットフォーム</th><th>JASRAC</th><th>NexTone</th><th>備考</th></tr>${s.platforms.map(p=>`<tr><td style="font-weight:500">${p.name}</td><td class="${p.j?'ok':'ng'}">${p.j?'✓':'✗'}</td><td class="${p.n===true?'ok':p.n===null?'nd':'ng'}">${p.n===true?'✓':p.n===null?'—':'✗'}</td><td style="color:var(--text2)">${p.note}</td></tr>`).join('')}</table>`
+    if(s.cases) d+=`<div class="detail-label">ケース別の対応</div>${s.cases.map(x=>`<div class="case-item"><span class="case-lbl">${x.l}</span><span class="case-act">→ ${x.a}</span></div>`).join('')}`
+    if(s.checklist) d+=`<div class="detail-label">チェックリスト</div><ul class="ck-list">${s.checklist.map(x=>`<li>${x}</li>`).join('')}</ul>`
+    if(s.timeline) d+=`<div class="detail-label">逆算スケジュールのイメージ</div><div class="timeline">${s.timeline.map(t=>`<div class="tl-row"><div class="tl-label">${t.label}</div><div class="tl-bar-wrap"><div class="tl-bar" style="width:${t.pct}%;background:${t.color}"></div></div><div class="tl-note">${t.note}</div></div>`).join('')}</div>`
+    if(s.tips) d+=`<div class="detail-label">ポイント</div><ul class="tip-list">${s.tips.map(x=>`<li>${x}</li>`).join('')}</ul>`
+    if(s.links) d+=`<div class="detail-label">公式リンク</div>${s.links.map(l=>`<a class="detail-link" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('')}`
+    const idx=i%8
+    return `<div class="step"><div class="step-left"><div class="step-num sn-${idx}" id="${prefix}-sn-${i}">${s.num}</div>${i<steps.length-1?'<div class="step-connector"></div>':''}</div><div class="step-body"><div class="step-trigger" onclick="toggleStep('${prefix}',${i})"><div><div class="step-title step-title-${idx}">${s.title}</div><div class="step-sub">${s.sub}</div></div><div class="step-caret" id="${prefix}-sc-${i}">▼</div></div><div class="step-detail sd-${idx}" id="${prefix}-sd-${i}">${d}</div></div></div>`
+  }).join('')
+}
+
+function toggleStep(prefix,i){
+  const d=document.getElementById(prefix+'-sd-'+i),c=document.getElementById(prefix+'-sc-'+i),n=document.getElementById(prefix+'-sn-'+i),o=d.classList.contains('open')
+  d.classList.toggle('open',!o);c.classList.toggle('open',!o);n.classList.toggle('open',!o)
+}
+
+const QS=[
+  {id:'purpose',short:'目的',title:'何をしたいですか？',opts:[{v:'cover',l:'カバー曲を歌って配信・動画投稿する',n:'自分で歌唱・演奏・録音する',s:'カバー配信'},{v:'bgm',l:'BGMとして楽曲を使用する',n:'配信・動画の背景音楽として流す',s:'BGM使用'},{v:'release',l:'CDや音源として販売・配信する',n:'フィジカル・デジタルリリース',s:'音源リリース'},{v:'sns',l:'SNSの短尺動画に使用する',n:'TikTok・Instagram Reels等',s:'SNS投稿'}]},
+  {id:'platform',short:'プラットフォーム',title:'主に使うプラットフォームはどこですか？',opts:[{v:'youtube',l:'YouTube / YouTube Live',s:'YouTube'},{v:'niconico',l:'ニコニコ動画 / ニコニコ生放送',s:'ニコニコ'},{v:'twitch',l:'Twitch',s:'Twitch'},{v:'other',l:'その他・複数（TikTok, SNS等）',s:'その他'}]},
+  {id:'monetize',short:'収益化',title:'収益化（マネタイズ）はしますか？',opts:[{v:'yes',l:'する',n:'広告・メンバーシップ・投げ銭・スパチャ含む',s:'収益化あり'},{v:'no',l:'しない',n:'完全無料・趣味の範囲',s:'収益化なし'}]},
+  {id:'copyright',short:'著作権管理',title:'楽曲の著作権管理状況はわかりますか？',opts:[{v:'jasrac',l:'JASRAC管理楽曲',n:'J-WIDで確認済み',s:'JASRAC管理'},{v:'nextone',l:'NexTone管理楽曲',n:'NexTone検索で確認済み',s:'NexTone管理'},{v:'unknown',l:'まだ調べていない',n:'J-WIDとNexTone検索で確認できます',s:'未確認'},{v:'none',l:'管理なし（同人・インディー・自主制作等）',n:'権利者が個人',s:'管理なし'}]}
+]
+let cur=0,ans={}
+function renderTrail(){return `<div class="answer-trail"><div class="trail-title">選択内容</div>${QS.map((q,i)=>{const isDone=ans[q.id]!==undefined&&i<cur,isCur=i===cur&&cur<QS.length,cls=isDone?'done':isCur?'current':'pending',opt=q.opts.find(o=>o.v===ans[q.id]);return `<div class="trail-item ${cls}"><div class="trail-q">${q.short}</div><div class="trail-a">${isDone?opt.s:isCur?'回答中...':'—'}</div></div>`}).join('')}</div>`}
+function renderChecker(){
+  const c=document.getElementById('checker')
+  if(cur>=QS.length){renderResult(c);return}
+  const q=QS[cur]
+  c.innerHTML=`<div class="checker-layout"><div class="checker-main"><div class="progress">${QS.map((_,i)=>`<div class="prog${i<=cur?' done':''}"></div>`).join('')}</div><div class="q-label">質問 ${cur+1} / ${QS.length}</div><div class="q-title">${q.title}</div><div class="opts">${q.opts.map(o=>`<button class="opt${ans[q.id]===o.v?' sel':''}" onclick="selOpt('${q.id}','${o.v}')">${o.l}${o.n?`<span class="opt-note">${o.n}</span>`:''}</button>`).join('')}</div><div class="btn-row">${cur>0?'<button class="btn" onclick="prevQ()">← 戻る</button>':''}<button class="btn pri" onclick="nextQ()" ${!ans[q.id]?'disabled':''} style="margin-left:auto">${cur===QS.length-1?'診断結果を見る →':'次へ →'}</button></div></div>${renderTrail()}</div>`
+}
+function selOpt(id,v){ans[id]=v;renderChecker()}
+function nextQ(){if(!ans[QS[cur].id])return;cur++;renderChecker()}
+function prevQ(){if(cur>0){cur--;renderChecker()}}
+function calcResult(){
+  const{purpose,platform,monetize,copyright}=ans,req=[],warn=[],unnec=[],managed=copyright==='jasrac'||copyright==='nextone',bigPlatform=platform==='youtube'||platform==='niconico'
+  if(copyright==='unknown')req.push({t:'J-WID（JASRAC）とNexTone検索で著作権管理団体を先に確認する',url:'https://www2.jasrac.or.jp/eJwid/'})
+  if(copyright==='none'){req.push({t:'権利者（作曲者・アーティスト・音楽出版社）への直接連絡と利用許諾の取得'});req.push({t:'利用条件をメール等の書面で確認する（口頭許可のみはリスクあり）'})}
+  if(managed&&bigPlatform&&(purpose==='cover'||purpose==='bgm'))unnec.push('著作権の個別申請（包括契約によりカバーされています）')
+  if(managed&&bigPlatform)req.push({t:'概要欄への楽曲クレジット記載（楽曲名・作詞者・作曲者・原曲アーティスト）'})
+  if(monetize==='yes'){warn.push('Content IDにより収益の一部または全部が権利者に流れる場合があります');warn.push('一部のレーベルはContent IDで動画をブロックする場合があります')}
+  if(platform==='twitch'){warn.push('TwitchとJASRAC・NexToneの包括契約内容は変動します。最新のTwitch音楽ガイドラインを必ず確認してください');warn.push('Twitchのアーカイブ保存はリアルタイム配信より制限が厳しい場合があります')}
+  if(platform==='other')req.push({t:'各プラットフォームの音楽ポリシーページでJASRAC・NexToneとの包括契約状況を確認する'})
+  if(purpose==='release'){req.push({t:'JASRACへの楽曲複製使用料の申請（フィジカルCDの場合）'});req.push({t:'デジタル配信はTuneCore・DistroKid等の配信代理店経由（代理店が申請代行）'});warn.push('フィジカルCDリリースにはレーベルへの原盤許諾交渉が別途必要な場合があります')}
+  if(purpose==='cover'&&managed)unnec.push('原盤権（著作隣接権）の申請（自分で新たに録音・演奏する場合は不要）')
+  return{req,warn,unnec}
+}
+function renderResult(c){
+  const{req,warn,unnec}=calcResult(),hasWarning=warn.length>0
+  const chips=QS.map(q=>{const opt=q.opts.find(o=>o.v===ans[q.id]);return `<div class="ans-chip"><span class="ans-chip-q">${q.short}</span><span class="ans-chip-a">${opt?opt.s:''}</span></div>`}).join('')
+  const rBlock=req.length?`<div class="r-block rb-req"><div class="r-block-hdr">● 必要なアクション</div>${req.map(r=>`<div class="r-item"><span class="r-icon" style="color:#185FA5">→</span><span>${r.t}${r.url?` <a href="${r.url}" target="_blank" style="color:#185FA5;font-size:12px">↗</a>`:''}</span></div>`).join('')}</div>`:`<div class="r-block rb-ok"><div class="r-block-hdr">✓ 必要なアクション</div><div class="r-item"><span class="r-icon" style="color:#0F6E56">✓</span><span>特別な手続きは不要です</span></div></div>`
+  const wBlock=warn.length?`<div class="r-block rb-warn"><div class="r-block-hdr">▲ 注意事項</div>${warn.map(w=>`<div class="r-item"><span class="r-icon" style="color:#854F0B">▲</span><span>${w}</span></div>`).join('')}</div>`:''
+  const uBlock=unnec.length?`<div class="r-block rb-ok"><div class="r-block-hdr">✓ 不要な手続き</div>${unnec.map(u=>`<div class="r-item"><span class="r-icon" style="color:#0F6E56">✓</span><span style="color:var(--text2)">${u}</span></div>`).join('')}</div>`:''
+  c.innerHTML=`<div class="r-header ${hasWarning?'warn-header':'ok-header'}"><div class="r-title">${hasWarning?'手続きと注意事項があります':'手続きはシンプルです'}</div><div class="r-sub">入力内容に基づいた参考情報です</div><div class="ans-summary">${chips}</div></div>${rBlock}${wBlock}${uBlock}<div class="r-note">※ この診断はあくまで参考情報です。権利処理の最終判断はJASRAC・NexTone・各プラットフォームの公式情報と最新ガイドラインをご確認ください。</div><div class="btn-row" style="margin-top:16px"><button class="btn" onclick="resetChecker()">← もう一度診断する</button><button class="btn pri" onclick="switchTab('cd')" style="margin-left:auto">CDフローを確認する →</button></div>`
+}
+function resetChecker(){cur=0;ans={};renderChecker()}
+
+renderSteps(STEPS,'flow-steps','fl')
+renderSteps(CD_STEPS,'cd-steps','cd')
+renderChecker()
+</script>
+</body>
+</html>
